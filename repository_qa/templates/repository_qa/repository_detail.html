@@ -1,0 +1,54 @@
+{% extends "repository_qa/base.html" %}
+{% block title %}{{ repo }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h4 mb-1"><a href="{{ repo.url }}" target="_blank" rel="noopener noreferrer">{{ repo }}</a></h1>
+    <span class="badge text-bg-{% if repo.status == 'ready' %}success{% elif repo.status == 'indexing' %}warning{% else %}danger{% endif %}">{{ repo.get_status_display }}</span>
+    {% if repo.license_spdx %}<span class="badge text-bg-light border">Licence: {{ repo.license_spdx }}</span>{% endif %}
+    {% if repo.default_branch %}<span class="badge text-bg-light border">Branch: {{ repo.default_branch }}</span>{% endif %}
+  </div>
+  <div class="d-flex gap-2">
+    {% if active %}<a class="btn btn-success" href="{% url 'repository_qa:chat' repo.pk %}">Open chat</a>{% endif %}
+    {% if busy %}<a class="btn btn-warning" href="{% url 'repository_qa:status' repo.pk %}">View progress</a>{% endif %}
+  </div>
+</div>
+
+{% if repo.status == 'invalid' %}
+<div class="alert alert-danger">The stored index is invalid (missing, corrupt or built with a different embedding model). Re-index to rebuild it.</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-md-6"><div class="card h-100"><div class="card-header">Active index</div><div class="card-body">
+    {% if active %}
+      <p class="mb-1">Commit: <code>{{ active.commit_sha }}</code></p>
+      <p class="mb-1">Files indexed: {{ active.files_count }} &middot; Chunks: {{ active.chunks_count }}</p>
+      <p class="mb-1">Completed: {{ active.completed_at|date:"d M Y H:i" }}</p>
+      <p class="mb-1">Languages (files): {% for lang, n in active.languages_json.items %}<span class="badge text-bg-secondary">{{ lang }} {{ n }}</span> {% endfor %}</p>
+      {% if active.skipped_json.counts %}<p class="mb-0 small text-muted">Skipped:
+        {% for reason, n in active.skipped_json.counts.items %}{{ reason }} ({{ n }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    {% else %}<p class="text-muted mb-0">No completed index yet.</p>{% endif %}
+  </div></div></div>
+  <div class="col-md-6"><div class="card h-100"><div class="card-header">Actions</div><div class="card-body">
+    <form method="post" action="{% url 'repository_qa:reindex' repo.pk %}" class="mb-2">{% csrf_token %}
+      <button class="btn btn-outline-primary" {% if busy %}disabled{% endif %}>Re-index latest commit</button>
+    </form>
+    <form method="post" action="{% url 'repository_qa:delete' repo.pk %}" onsubmit="return confirm('Delete this repository and its stored index?');">{% csrf_token %}
+      <button class="btn btn-outline-danger" {% if busy %}disabled{% endif %}>Delete repository &amp; data</button>
+    </form>
+    <p class="small text-muted mt-3 mb-0">Answers refer to the indexed commit above. If the repository changed on GitHub, re-index.
+    This tool analyses code only; please respect the repository's licence.</p>
+  </div></div></div>
+</div>
+
+<h2 class="h6 mt-4">Index runs</h2>
+<table class="table table-sm bg-white border">
+  <thead><tr><th>#</th><th>Status</th><th>Commit</th><th>Chunks</th><th>Started</th><th>Message</th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+    <tr><td>{{ r.pk }}</td><td>{{ r.get_status_display }}</td><td><code>{{ r.commit_sha|slice:":8" }}</code></td>
+        <td>{{ r.chunks_count }}</td><td>{{ r.started_at|date:"d M H:i" }}</td><td class="small">{{ r.error_message|default:r.stage }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

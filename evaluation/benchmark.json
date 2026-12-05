@@ -1,0 +1,105 @@
+{
+  "_instructions": "Fill in 20 real questions about YOUR chosen repository. expected_files = repo-relative path(s) you found MANUALLY BEFORE running the test (e.g. 'src/auth/login.py'). Then run: python manage.py evaluate <repository_id>",
+  "questions": [
+    {
+      "id": "Q01",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q02",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q03",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q04",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q05",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q06",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q07",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q08",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q09",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q10",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q11",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q12",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q13",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q14",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q15",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q16",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q17",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q18",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q19",
+      "question": "",
+      "expected_files": []
+    },
+    {
+      "id": "Q20",
+      "question": "",
+      "expected_files": []
+    }
+  ]
+}

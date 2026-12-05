@@ -1,0 +1,51 @@
+{% extends "repository_qa/base.html" %}
+{% block title %}Indexing {{ repo }}{% endblock %}
+{% block content %}
+<h1 class="h4">Indexing <a href="{{ repo.url }}" target="_blank" rel="noopener noreferrer">{{ repo }}</a></h1>
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex align-items-center mb-2">
+    <span id="badge" class="badge text-bg-secondary me-2">…</span>
+    <span id="stage" class="text-muted"></span>
+  </div>
+  <div class="progress mb-3" style="height:8px"><div id="bar" class="progress-bar progress-bar-striped progress-bar-animated" style="width:100%"></div></div>
+  <div class="small text-muted">Files: <span id="files">0</span> &middot; Chunks: <span id="chunks">0</span> &middot; Commit: <code id="commit">-</code></div>
+  <div id="error" class="alert alert-danger mt-3 d-none"></div>
+  <pre id="log" class="log mt-3 mb-0"></pre>
+</div></div>
+<div id="done" class="d-none">
+  <a id="chat-link" class="btn btn-success" href="#">Open chat</a>
+  <a id="detail-link" class="btn btn-outline-secondary" href="#">Repository details</a>
+</div>
+<a id="home-link" class="btn btn-outline-secondary d-none" href="{% url 'repository_qa:home' %}">Back to home</a>
+{% endblock %}
+{% block scripts %}
+<script>
+const url = "{% url 'repository_qa:status_json' repo.pk %}";
+const $ = id => document.getElementById(id);
+async function poll() {
+  let keepGoing = true;
+  try {
+    const d = await (await fetch(url, {cache: "no-store"})).json();
+    $("badge").textContent = d.status;
+    $("badge").className = "badge me-2 text-bg-" + ({completed:"success", failed:"danger", processing:"warning", queued:"secondary"}[d.status] || "secondary");
+    $("stage").textContent = d.stage || "";
+    $("files").textContent = d.files_count; $("chunks").textContent = d.chunks_count;
+    $("commit").textContent = d.commit_sha ? d.commit_sha.slice(0, 12) : "-";
+    $("log").textContent = d.log_tail || "";
+    if (d.status === "completed" || d.status === "failed") {
+      keepGoing = false;
+      $("bar").classList.remove("progress-bar-animated", "progress-bar-striped");
+      $("bar").className = "progress-bar " + (d.status === "completed" ? "bg-success" : "bg-danger");
+      if (d.status === "completed") {
+        $("chat-link").href = d.chat_url; $("detail-link").href = d.detail_url; $("done").classList.remove("d-none");
+      } else {
+        $("error").textContent = d.error || "Indexing failed."; $("error").classList.remove("d-none");
+        $("home-link").classList.remove("d-none");
+      }
+    }
+  } catch (e) { /* server busy; try again */ }
+  if (keepGoing) setTimeout(poll, 1500);
+}
+poll();
+</script>
+{% endblock %}

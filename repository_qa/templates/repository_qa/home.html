@@ -1,0 +1,33 @@
+{% extends "repository_qa/base.html" %}
+{% block content %}
+<div class="p-4 bg-white border rounded mb-4">
+  <h1 class="h3">Ask questions about any public GitHub repository</h1>
+  <p class="text-muted">Paste a repository URL. The app clones it, splits the code into functions and classes, indexes them,
+  and answers questions with the exact file and line numbers as evidence.</p>
+  <form method="post" action="{% url 'repository_qa:create' %}">
+    {% csrf_token %}
+    {{ form.github_url.label_tag }}
+    <div class="input-group mt-1">
+      {{ form.github_url }}
+      <button class="btn btn-primary" type="submit">Index repository</button>
+    </div>
+    {% for e in form.github_url.errors %}<div class="text-danger mt-2">{{ e }}</div>{% endfor %}
+  </form>
+  <p class="small text-muted mt-3 mb-0">Tip: start with a small repository (under ~5 MB) that has a permissive licence (MIT / BSD / Apache-2.0).
+  Only your questions and short code excerpts are sent to Google Gemini to write the explanation.</p>
+</div>
+
+<h2 class="h5">Recent repositories</h2>
+{% if repositories %}
+<div class="list-group">
+  {% for r in repositories %}
+  <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+     href="{% url 'repository_qa:detail' r.pk %}">
+    <span><strong>{{ r.owner }}/{{ r.name }}</strong>
+      {% if r.current_commit_sha %}<span class="text-muted small">@ {{ r.current_commit_sha|slice:":8" }}</span>{% endif %}</span>
+    <span class="badge text-bg-{% if r.status == 'ready' %}success{% elif r.status == 'indexing' %}warning{% elif r.status == 'new' %}secondary{% else %}danger{% endif %}">{{ r.get_status_display }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}<p class="text-muted">No repositories yet.</p>{% endif %}
+{% endblock %}

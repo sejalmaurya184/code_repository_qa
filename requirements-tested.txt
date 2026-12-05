@@ -1,0 +1,12 @@
+# Versions this project's test-suite (63 tests) was run against. Use if the loose ranges in requirements.txt ever break:
+#   pip install -r requirements-tested.txt
+# (sentence-transformers is deliberately not pinned here: the automated tests use a fake embedder, so the real
+#  model was not part of the automated run. Install it via requirements.txt.)
+Django==5.2.20
+google-genai==3.7.0
+tree-sitter==0.27.0
+tree-sitter-language-pack==1.29.0
+faiss-cpu==1.16.1
+numpy==2.5.4
+pydantic==2.14.4
+python-dotenv==1.2.4

@@ -1,0 +1,33 @@
+{% extends "repository_qa/base.html" %}
+{% block title %}Chat - {{ repo }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h1 class="h5 mb-0">Ask about <a href="{{ repo.url }}" target="_blank" rel="noopener noreferrer">{{ repo }}</a></h1>
+  <a class="small" href="{% url 'repository_qa:detail' repo.pk %}">Repository details</a>
+</div>
+<p class="small text-muted">{% if active %}Indexed commit <code>{{ active.commit_sha|slice:":10" }}</code>.{% endif %}
+  Your question and the selected code excerpts are sent to Google Gemini to write the explanation.
+  Retrieval scores show similarity, not correctness.</p>
+
+{% if not can_ask %}
+  <div class="alert alert-warning">No completed index. <a href="{% url 'repository_qa:status' repo.pk %}">View indexing status</a>.</div>
+{% endif %}
+{% if repo.status == 'invalid' %}<div class="alert alert-danger">The index is invalid. Please re-index from the repository page.</div>{% endif %}
+
+<div id="thread" class="mb-3"></div>
+
+<form id="ask-form" class="sticky-ask bg-light pt-2" {% if not can_ask %}style="display:none"{% endif %}>
+  {% csrf_token %}
+  <div class="input-group">
+    <input id="question" name="question" class="form-control form-control-lg" maxlength="500" autocomplete="off"
+           placeholder="e.g. Where is password validation performed?" required>
+    <button id="send" class="btn btn-primary" type="submit">Ask</button>
+  </div>
+</form>
+{{ history|json_script:"history-data" }}
+{% endblock %}
+{% block scripts %}
+{% load static %}
+<script>window.ASK_URL = "{% url 'repository_qa:ask' repo.pk %}";</script>
+<script src="{% static 'repository_qa/chat.js' %}"></script>
+{% endblock %}
